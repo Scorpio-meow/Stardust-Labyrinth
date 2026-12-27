@@ -40,12 +40,21 @@ body:
       description: 實際發生了什麼？如有錯誤訊息、截圖或終端機輸出，請一併附上。
     validations:
       required: true
-  - type: input
-    id: python-version
+  - type: dropdown
+    id: edition
     attributes:
-      label: Python 版本
-      description: 可執行 `python --version` 查詢。
-      placeholder: 例如 3.12.4
+      label: 遊戲版本
+      options:
+        - 網頁版
+        - 終端機版
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: 瀏覽器或 Python 版本
+      description: 終端機版可執行 `python --version` 查詢。
+      placeholder: 例如 Chrome 140、Safari 26 或 Python 3.12.4
     validations:
       required: true
   - type: dropdown
@@ -56,6 +65,8 @@ body:
         - Windows
         - macOS
         - Linux
+        - Android
+        - iOS / iPadOS
         - 其他（請在下方說明）
     validations:
       required: true
@@ -63,9 +74,8 @@ body:
     id: terminal
     attributes:
       label: 終端機
+      description: 只有終端機版需要填寫。
       placeholder: 例如 Windows Terminal、PowerShell、macOS Terminal、GNOME Terminal
-    validations:
-      required: true
   - type: textarea
     id: additional
     attributes:

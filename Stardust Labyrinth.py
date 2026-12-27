@@ -9,6 +9,7 @@
 - 使用 WASD 移動，q 離開
 """
 
+from collections import deque
 from dataclasses import dataclass
 
 RAW_MAP = [
@@ -86,66 +87,97 @@ class Game:
             print('你撞上牆了。')
             return
         self.player = (nr, nc)
+        if self.player_caught():
+            return
         if target == '*':
             self.stars_left -= 1
             self.board[nr][nc] = '.'
             print('你撿到一顆星塵！')
 
+    def distances_from(self, origin):
+        distances = {origin: 0}
+        queue = deque([origin])
+        while queue:
+            r, c = queue.popleft()
+            for dr, dc in DIRS.values():
+                cell = (r + dr, c + dc)
+                if self.board[cell[0]][cell[1]] != '#' and cell not in distances:
+                    distances[cell] = distances[(r, c)] + 1
+                    queue.append(cell)
+        return distances
+
     def step_ghost(self):
+        distances = self.distances_from(self.player)
         gr, gc = self.ghost
-        pr, pc = self.player
         candidates = []
         for dr, dc in DIRS.values():
-            nr, nc = gr + dr, gc + dc
-            if self.board[nr][nc] != '#':
-                dist = abs(pr - nr) + abs(pc - nc)
-                candidates.append((dist, nr, nc))
-        candidates.sort(key=lambda x: (x[0], x[1], x[2]))
-        _, nr, nc = candidates[0]
-        self.ghost = (nr, nc)
+            cell = (gr + dr, gc + dc)
+            if cell in distances:
+                candidates.append((distances[cell], cell))
+        if candidates:
+            self.ghost = min(candidates)[1]
 
     def player_caught(self):
         return self.player == self.ghost
 
+    def play_turn(self, move):
+        self.step_player(move)
+        self.turns += 1
+        if self.player_caught():
+            return 'walked_into_ghost'
+        if self.stars_left == 0:
+            return 'won'
+        self.step_ghost()
+        if self.player_caught():
+            return 'caught'
+        return None
 
-def main():
-    game = Game.from_map(RAW_MAP)
 
-    print('歡迎來到《星塵迷宮》！')
-    print('目標：在幽靈追上你之前，撿完全部星塵。')
+RESULT_MESSAGES = {
+    'walked_into_ghost': '你一頭撞上幽靈——你輸了。',
+    'caught': '幽靈在你身後現身——你輸了。',
+    'won': '你蒐集了全部星塵，宇宙為你鼓掌。你贏了！',
+}
 
+
+def play(game):
     while True:
         game.draw()
-
-        if game.player_caught():
-            print('幽靈碰到你了，你輸了。')
-            break
-        if game.stars_left == 0:
-            print('你蒐集了全部星塵，宇宙為你鼓掌。你贏了！')
-            break
 
         move = input('你的移動 > ').strip().lower()
         if move == 'q':
             print('你選擇離開迷宮。')
-            break
+            return False
         if move not in DIRS:
             print('請輸入 w / a / s / d / q')
             continue
 
-        game.step_player(move)
-        game.turns += 1
-
-        if game.stars_left == 0:
+        result = game.play_turn(move)
+        if result:
             game.draw()
-            print('你蒐集了全部星塵，宇宙為你鼓掌。你贏了！')
-            break
+            print(RESULT_MESSAGES[result])
+            return True
 
-        game.step_ghost()
 
-        if game.player_caught():
-            game.draw()
-            print('幽靈在你身後現身——你輸了。')
-            break
+def wants_replay():
+    while True:
+        answer = input('要再玩一次嗎？(y/n) > ').strip().lower()
+        if answer == 'y':
+            return True
+        if answer in ('n', 'q'):
+            print('你離開了迷宮。')
+            return False
+        print('請輸入 y 或 n')
+
+
+def main():
+    print('歡迎來到《星塵迷宮》！')
+    print('目標：在幽靈追上你之前，撿完全部星塵。')
+    try:
+        while play(Game.from_map(RAW_MAP)) and wants_replay():
+            continue
+    except (KeyboardInterrupt, EOFError):
+        print('\n你離開了迷宮。')
 
 
 if __name__ == '__main__':
