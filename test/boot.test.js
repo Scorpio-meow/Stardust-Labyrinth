@@ -27,6 +27,7 @@ describe('接回進度的關卡還在產生時', () => {
         const save = { schemaVersion: 3, activeLevel: 3, highestLevel: 6, sound: false, seenHelp: true, records: {}, session };
         page = installDom({ width: 288, height: 282, stored: { [STORAGE_KEY]: JSON.stringify(save) } });
         spyOn(LevelSource.prototype, 'load').mockImplementation((number) => {
+            jobs.at(-1)?.reject(new Error('已放棄'));
             jobs.push({ number, ...Promise.withResolvers() });
             return jobs.at(-1).promise;
         });

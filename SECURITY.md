@@ -4,7 +4,7 @@
 
 ## 支援的版本
 
-本專案沒有發佈版本號，安全性修正只會套用在 `main` 分支的最新版本。
+本專案沒有發佈版本號，安全性修正只會套用在 `main` 分支的最新版本，以及由 `main` 分支部署的 [GitHub Pages 線上版](https://scorpio-meow.github.io/Stardust-Labyrinth/)。
 
 | 版本 | 是否支援 |
 | :--- | :---: |
